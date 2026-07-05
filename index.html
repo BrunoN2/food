@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Food — Fast-food premium. Sabor que brilha à noite.">
+  <title>FOOD — Sabor que brilha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== FUNDO ANIMADO: pôr do sol em metrópole litorânea ===== -->
+  <div class="scene" aria-hidden="true">
+    <div class="scene__sky"></div>
+    <div class="scene__stars"></div>
+    <div class="scene__sun"></div>
+    <div class="scene__haze"></div>
+
+    <!-- Skyline (duas camadas p/ parallax) -->
+    <svg class="scene__city scene__city--far" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 220V150h40v-40h30v40h25V80h15v-20h15v20h15v70h35V110h50v110h30V60h20V40h15v20h20v160h45V130h55v90h25V90h40v130h50V70h15V50h15v20h15v150h60V120h45v100h35V85h30v135h55V100h40v120h40V60h20v-25h15v25h20v160h50V140h45v80h40V95h35v125h60V115h50v105h45V75h30v145h40V125h45v95H0Z"/>
+    </svg>
+    <svg class="scene__city scene__city--near" viewBox="0 0 1440 180" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 180V120h60v-30h40v30h35V70h20v-25h20v25h20v110h55V95h70v85h40V55h25V30h18v25h25v125h60V105h65v75h35V80h50v100h70V65h20v-20h18v20h22v115h55V115h60v65h45V90h40v90h65V125h55v55h50V70h25v-30h18v30h27v110h45V135h55v45H0Z"/>
+    </svg>
+
+    <!-- Oceano + grid retrô -->
+    <div class="scene__ocean"></div>
+    <div class="scene__grid"></div>
+  </div>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top">FOOD<span class="nav__dot">.</span></a>
+    <nav class="nav__links">
+      <a href="#menu">Menu</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#pedido">Contato</a>
+    </nav>
+    <a href="#pedido" class="btn btn--small btn--neon">Pedir agora</a>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <main id="top">
+    <section class="hero">
+      <p class="hero__eyebrow reveal">Fast-food · Aberto até 02h</p>
+
+      <h1 class="hero__title reveal">
+        Sabor que<br><span class="hero__title-neon">brilha</span> à noite.
+      </h1>
+
+      <!-- Hambúrguer 3D flutuante (CSS puro em camadas) -->
+      <div class="stage reveal" id="stage">
+        <div class="burger" id="burger">
+          <div class="burger__glow"></div>
+          <div class="burger__layer bun-top">
+            <span class="seed s1"></span><span class="seed s2"></span>
+            <span class="seed s3"></span><span class="seed s4"></span>
+            <span class="seed s5"></span>
+          </div>
+          <div class="burger__layer lettuce"></div>
+          <div class="burger__layer cheese"></div>
+          <div class="burger__layer patty"></div>
+          <div class="burger__layer tomato"></div>
+          <div class="burger__layer bun-bottom"></div>
+        </div>
+        <div class="stage__shadow"></div>
+        <div class="stage__ring"></div>
+      </div>
+
+      <p class="hero__sub reveal">
+        Ingredientes frescos, chapa quente e entrega em minutos.<br class="only-desktop">
+        Simples assim.
+      </p>
+
+      <div class="hero__cta reveal">
+        <a href="#pedido" class="btn btn--big btn--neon">Fazer Pedido</a>
+        <a href="#menu" class="btn btn--big btn--ghost">Ver Menu</a>
+      </div>
+
+      <div class="hero__scrollhint reveal" aria-hidden="true">
+        <span></span>
+      </div>
+    </section>
+
+    <!-- ===== MENU ===== -->
+    <section class="menu" id="menu">
+      <header class="menu__head reveal">
+        <p class="section-tag">Menu</p>
+        <h2 class="section-title">Clássicos, elevados.</h2>
+        <p class="section-sub">Poucas opções. Todas perfeitas.</p>
+      </header>
+
+      <div class="menu__grid">
+        <article class="card reveal">
+          <div class="card__emoji" aria-hidden="true">🍔</div>
+          <h3 class="card__title">X-Base</h3>
+          <p class="card__desc">Duplo smash, cheddar derretido, cebola caramelizada e molho da casa no brioche.</p>
+          <div class="card__foot">
+            <span class="card__price">R$ 29,90</span>
+            <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__emoji" aria-hidden="true">🍔</div>
+          <h3 class="card__title">X-Bacon</h3>
+          <p class="card__desc">Blend 160g, bacon crocante, queijo prato e maionese defumada.</p>
+          <div class="card__foot">
+            <span class="card__price">R$ 34,90</span>
+            <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__emoji" aria-hidden="true">🍟</div>
+          <h3 class="card__title">Fritas Sunset</h3>
+          <p class="card__desc">Batatas rústicas, sal de páprica e cheddar cremoso opcional.</p>
+          <div class="card__foot">
+            <span class="card__price">R$ 14,90</span>
+            <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__emoji" aria-hidden="true">🥤</div>
+          <h3 class="card__title">Sunset Shake</h3>
+          <p class="card__desc">Baunilha com calda de frutas vermelhas e chantilly. 400ml de nostalgia.</p>
+          <div class="card__foot">
+            <span class="card__price">R$ 19,90</span>
+            <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
+          </div>
+        </article>
+
+        <article class="card card--featured reveal">
+          <span class="card__badge">Mais pedido</span>
+          <div class="card__emoji" aria-hidden="true">✨</div>
+          <h3 class="card__title">Combo+</h3>
+          <p class="card__desc">X-Base + Fritas Sunset + bebida gelada. O trio que fecha a noite.</p>
+          <div class="card__foot">
+            <span class="card__price">R$ 44,90</span>
+            <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__emoji" aria-hidden="true">🧋</div>
+          <h3 class="card__title">Refri & Cia</h3>
+          <p class="card__desc">Lata gelada, suco natural ou água com gás. Sempre no ponto.</p>
+          <div class="card__foot">
+            <span class="card__price">R$ 7,90</span>
+            <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE / PROVA SOCIAL ===== -->
+    <section class="about" id="sobre">
+      <div class="about__inner reveal">
+        <p class="section-tag">Por que a Food?</p>
+        <h2 class="section-title">Feito na hora.<br>Sem enrolação.</h2>
+        <div class="about__stats">
+          <div class="stat reveal">
+            <strong data-count="12">0</strong>
+            <span>min de entrega média</span>
+          </div>
+          <div class="stat reveal">
+            <strong data-count="4.9">0</strong>
+            <span>estrelas em avaliações</span>
+          </div>
+          <div class="stat reveal">
+            <strong data-count="30">0</strong>
+            <span>mil pedidos entregues</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA FINAL ===== -->
+    <section class="finale" id="pedido">
+      <div class="finale__inner reveal">
+        <h2 class="finale__title">Com fome?<br><span>A cidade também.</span></h2>
+        <a href="https://wa.me/5548999883740?text=Ol%C3%A1!%20Quero%20fazer%20um%20pedido%20%F0%9F%8D%94" class="btn btn--big btn--neon" target="_blank" rel="noopener">
+          Fazer Pedido no WhatsApp
+        </a>
+        <p class="finale__note">Seg–Dom · 18h às 02h · Entrega e retirada</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>FOOD<span class="nav__dot">.</span> © 2026 — Todos os direitos reservados.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

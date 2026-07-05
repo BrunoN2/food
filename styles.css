@@ -1,0 +1,717 @@
+/* ============================================================
+   FOOD — Landing Page
+   Estética: GTA Vice City (neon sunset) × Apple (minimalismo)
+   Abordagem: Mobile-First
+   ============================================================ */
+
+/* ---------- 1. Design Tokens ---------- */
+:root {
+  --bg: #0a0714;            /* roxo quase preto */
+  --bg-soft: #120b22;
+  --ink: #f5f2ff;           /* branco levemente lilás */
+  --ink-dim: rgba(245, 242, 255, .55);
+
+  --pink: #ff2d95;          /* rosa neon */
+  --cyan: #00e5ff;          /* azul ciano */
+  --violet: #7b2ff7;        /* roxo profundo */
+  --amber: #ffb347;         /* laranja do sol */
+
+  --glass: rgba(255, 255, 255, .06);
+  --glass-border: rgba(255, 255, 255, .12);
+
+  --radius: 22px;
+  --nav-h: 64px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ---------- 2. Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+.only-desktop { display: none; }
+
+/* ============================================================
+   3. FUNDO — Pôr do sol em metrópole litorânea (fixo, parallax)
+   ============================================================ */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene__sky {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg,
+      #0a0714 0%,
+      #1b0f3b 30%,
+      #4a1662 55%,
+      #a1246b 72%,
+      #ff5e62 88%,
+      #ffb347 100%);
+  animation: skyShift 18s ease-in-out infinite alternate;
+}
+@keyframes skyShift {
+  from { filter: hue-rotate(0deg) saturate(1); }
+  to   { filter: hue-rotate(-14deg) saturate(1.15); }
+}
+
+/* Estrelas: dois radial-gradients repetidos, opacidades diferentes */
+.scene__stars {
+  position: absolute; inset: 0 0 45% 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 60% 15%, rgba(255,255,255,.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 80% 40%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 40% 60%, rgba(255,255,255,.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,.6) 50%, transparent 51%);
+  background-size: 220px 220px;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: .4; } to { opacity: 1; } }
+
+/* Sol vaporwave com "faixas" via repeating-linear-gradient no mask */
+.scene__sun {
+  position: absolute;
+  left: 50%;
+  bottom: 26%;
+  width: min(52vw, 340px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffd76f 0%, #ff7b54 45%, var(--pink) 100%);
+  -webkit-mask: repeating-linear-gradient(180deg,
+      #000 0 12%, #000 12%, transparent 13%, transparent 15%);
+          mask: repeating-linear-gradient(180deg,
+      #000 0 12%, #000 12%, transparent 13%, transparent 15%);
+  filter: blur(.5px);
+  opacity: .9;
+}
+
+.scene__haze {
+  position: absolute;
+  left: 50%; bottom: 18%;
+  width: 140vw; height: 40vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center,
+      rgba(255, 94, 98, .35), transparent 65%);
+  filter: blur(30px);
+}
+
+/* Skyline em silhueta */
+.scene__city {
+  position: absolute;
+  left: 0; right: 0;
+  width: 100%;
+  height: auto;
+}
+.scene__city--far {
+  bottom: 24%;
+  fill: #1c1033;
+  opacity: .9;
+}
+.scene__city--near {
+  bottom: 21%;
+  fill: #0d0819;
+}
+
+/* Oceano refletindo o céu */
+.scene__ocean {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 24%;
+  background:
+    linear-gradient(180deg,
+      rgba(255, 94, 98, .35) 0%,
+      rgba(123, 47, 247, .25) 30%,
+      #0a0714 100%);
+}
+
+/* Grid retrô em perspectiva deslizando */
+.scene__grid {
+  position: absolute;
+  left: 50%; bottom: -4%;
+  width: 220vw; height: 26%;
+  transform: translateX(-50%) perspective(320px) rotateX(62deg);
+  transform-origin: center bottom;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, .35) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(255, 45, 149, .35) 1.5px, transparent 1.5px);
+  background-size: 46px 46px;
+  animation: gridSlide 3.5s linear infinite;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 35%);
+          mask: linear-gradient(180deg, transparent, #000 35%);
+}
+@keyframes gridSlide { to { background-position-y: 46px; } }
+
+/* ============================================================
+   4. NAVBAR
+   ============================================================ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  transition: background .4s var(--ease), backdrop-filter .4s var(--ease),
+              border-color .4s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+.nav.is-scrolled {
+  background: rgba(10, 7, 20, .65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom-color: var(--glass-border);
+}
+
+.nav__logo {
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: .06em;
+}
+.nav__dot { color: var(--pink); text-shadow: 0 0 12px var(--pink); }
+
+.nav__links { display: none; }
+
+/* ============================================================
+   5. BOTÕES
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  border-radius: 999px;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease),
+              background .25s var(--ease);
+  will-change: transform;
+}
+.btn:active { transform: scale(.96); }
+
+.btn--neon {
+  background: linear-gradient(120deg, var(--pink), var(--violet));
+  color: #fff;
+  box-shadow:
+    0 0 18px rgba(255, 45, 149, .45),
+    0 4px 24px rgba(123, 47, 247, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.btn--neon:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow:
+    0 0 34px rgba(255, 45, 149, .7),
+    0 10px 34px rgba(123, 47, 247, .5),
+    inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+.btn--ghost {
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.btn--ghost:hover {
+  transform: translateY(-3px);
+  border-color: var(--cyan);
+  box-shadow: 0 0 22px rgba(0, 229, 255, .35);
+}
+
+.btn--big   { padding: 16px 34px; font-size: 1.05rem; }
+.btn--small { padding: 9px 20px;  font-size: .85rem; }
+.btn--tiny  { padding: 8px 16px;  font-size: .8rem; }
+
+/* ============================================================
+   6. HERO
+   ============================================================ */
+.hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(var(--nav-h) + 24px) 20px 60px;
+  gap: 8px;
+}
+
+.hero__eyebrow {
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-shadow: 0 0 14px rgba(0, 229, 255, .6);
+}
+
+.hero__title {
+  font-size: clamp(2.6rem, 10vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.hero__title-neon {
+  background: linear-gradient(90deg, var(--pink), var(--amber), var(--cyan));
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 45, 149, .55));
+}
+
+.hero__sub {
+  color: var(--ink-dim);
+  font-size: 1rem;
+  max-width: 34ch;
+}
+
+.hero__cta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.hero__scrollhint {
+  margin-top: 34px;
+  width: 24px; height: 40px;
+  border: 2px solid var(--ink-dim);
+  border-radius: 14px;
+  display: flex; justify-content: center;
+}
+.hero__scrollhint span {
+  width: 4px; height: 8px;
+  margin-top: 7px;
+  border-radius: 4px;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  animation: scrollDot 1.6s var(--ease) infinite;
+}
+@keyframes scrollDot {
+  0%   { transform: translateY(0);   opacity: 1; }
+  70%  { transform: translateY(14px); opacity: 0; }
+  100% { transform: translateY(0);   opacity: 0; }
+}
+
+/* ============================================================
+   7. HAMBÚRGUER 3D (CSS puro, camadas empilhadas + flutuação)
+   ============================================================ */
+.stage {
+  position: relative;
+  width: min(78vw, 340px);
+  aspect-ratio: 1 / 1;
+  margin: 18px 0 6px;
+  perspective: 900px;
+}
+
+/* Anel de luz atrás do burger */
+.stage__ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: conic-gradient(from 180deg,
+      transparent 0deg,
+      rgba(0, 229, 255, .45) 90deg,
+      rgba(255, 45, 149, .55) 200deg,
+      rgba(123, 47, 247, .45) 300deg,
+      transparent 360deg);
+  filter: blur(26px);
+  animation: ringSpin 10s linear infinite;
+  z-index: 0;
+}
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+
+/* Sombra no "chão" — vende a levitação */
+.stage__shadow {
+  position: absolute;
+  left: 50%; bottom: 2%;
+  width: 58%; height: 7%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+      rgba(0, 0, 0, .75), transparent 70%);
+  filter: blur(6px);
+  animation: shadowPulse 5s ease-in-out infinite;
+}
+@keyframes shadowPulse {
+  0%, 100% { transform: translateX(-50%) scale(1);    opacity: .9; }
+  50%      { transform: translateX(-50%) scale(.78);  opacity: .5; }
+}
+
+/* O burger em si: empilhamento de camadas + rotação 3D no hover/mouse */
+.burger {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  animation: floatY 5s ease-in-out infinite;
+  transition: transform .2s ease-out;
+}
+@keyframes floatY {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -22px; }
+}
+
+.burger__glow {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+      rgba(255, 179, 71, .28), transparent 65%);
+  filter: blur(18px);
+}
+
+.burger__layer {
+  width: 72%;
+  position: relative;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+}
+
+/* Pão de cima */
+.bun-top {
+  height: 21%;
+  border-radius: 50% 50% 14% 14% / 100% 100% 18% 18%;
+  background:
+    radial-gradient(120% 150% at 30% 0%,
+      #ffd9a0 0%, #eb9e4e 45%, #c56f28 85%, #a1531b 100%);
+  z-index: 6;
+}
+.seed {
+  position: absolute;
+  width: 7%; height: 16%;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff3d6, #e8bf85);
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+.s1 { top: 34%; left: 22%; transform: rotate(-24deg); }
+.s2 { top: 16%; left: 44%; transform: rotate(10deg); }
+.s3 { top: 38%; left: 64%; transform: rotate(30deg); }
+.s4 { top: 58%; left: 34%; transform: rotate(-8deg); }
+.s5 { top: 55%; left: 55%; transform: rotate(18deg); }
+
+/* Alface ondulada (borda irregular com radius assimétrico) */
+.lettuce {
+  height: 7%;
+  width: 78%;
+  margin-top: -2.5%;
+  border-radius: 40% 60% 55% 45% / 90% 80% 100% 70%;
+  background: linear-gradient(180deg, #9fe066 0%, #5ca832 70%, #3f7d1f 100%);
+  z-index: 5;
+}
+
+/* Queijo escorrendo */
+.cheese {
+  height: 5%;
+  width: 80%;
+  margin-top: -1.5%;
+  border-radius: 8% 10% 60% 55% / 40% 45% 100% 100%;
+  background: linear-gradient(180deg, #ffd54d 0%, #f5a623 90%);
+  box-shadow: 0 6px 16px rgba(245, 166, 35, .35);
+  z-index: 4;
+}
+
+/* Carne */
+.patty {
+  height: 12%;
+  margin-top: -1%;
+  border-radius: 26% 26% 26% 26% / 46% 46% 46% 46%;
+  background:
+    radial-gradient(120% 160% at 35% 10%,
+      #8a4a2b 0%, #5e2e18 55%, #3f1d0e 100%);
+  z-index: 3;
+}
+
+/* Tomate */
+.tomato {
+  height: 5.5%;
+  width: 66%;
+  margin-top: -1%;
+  border-radius: 30% 30% 30% 30% / 55% 55% 55% 55%;
+  background: linear-gradient(180deg, #ff6b57 0%, #d9321d 85%);
+  z-index: 2;
+}
+
+/* Pão de baixo */
+.bun-bottom {
+  height: 13%;
+  margin-top: -0.5%;
+  border-radius: 14% 14% 42% 42% / 22% 22% 85% 85%;
+  background:
+    radial-gradient(120% 130% at 35% 0%,
+      #f0b268 0%, #cf7e33 60%, #9c521c 100%);
+  z-index: 1;
+}
+
+/* ============================================================
+   8. SEÇÕES GENÉRICAS
+   ============================================================ */
+.section-tag {
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--pink);
+  text-shadow: 0 0 12px rgba(255, 45, 149, .55);
+  margin-bottom: 10px;
+}
+.section-title {
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.section-sub {
+  color: var(--ink-dim);
+  margin-top: 10px;
+}
+
+/* ============================================================
+   9. MENU — cards glassmorphism
+   ============================================================ */
+.menu {
+  position: relative;
+  padding: 90px 20px;
+  background: linear-gradient(180deg, transparent, rgba(10, 7, 20, .88) 18%);
+}
+.menu__head { text-align: center; margin-bottom: 44px; }
+
+.menu__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.card {
+  position: relative;
+  padding: 26px 24px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease),
+              border-color .35s var(--ease);
+  will-change: transform;
+}
+.card:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: rgba(0, 229, 255, .45);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .5),
+    0 0 30px rgba(0, 229, 255, .18);
+}
+
+.card--featured {
+  border-color: rgba(255, 45, 149, .5);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, .35),
+    0 0 34px rgba(255, 45, 149, .22);
+}
+.card--featured:hover {
+  border-color: var(--pink);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .5),
+    0 0 44px rgba(255, 45, 149, .4);
+}
+
+.card__badge {
+  position: absolute;
+  top: 16px; right: 16px;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--pink), var(--violet));
+  box-shadow: 0 0 14px rgba(255, 45, 149, .5);
+}
+
+.card__emoji {
+  font-size: 2.4rem;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5));
+  transition: transform .35s var(--ease);
+}
+.card:hover .card__emoji { transform: translateY(-6px) scale(1.15) rotate(-6deg); }
+
+.card__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.card__desc {
+  font-size: .9rem;
+  color: var(--ink-dim);
+  min-height: 3em;
+}
+.card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.card__price {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--cyan);
+  text-shadow: 0 0 10px rgba(0, 229, 255, .45);
+}
+
+/* ============================================================
+   10. SOBRE / STATS
+   ============================================================ */
+.about {
+  padding: 90px 20px;
+  background: rgba(10, 7, 20, .88);
+  text-align: center;
+}
+.about__stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  margin-top: 48px;
+  max-width: 900px;
+  margin-inline: auto;
+}
+.stat strong {
+  display: block;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--cyan), var(--pink));
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+.stat span {
+  color: var(--ink-dim);
+  font-size: .9rem;
+}
+
+/* ============================================================
+   11. CTA FINAL + FOOTER
+   ============================================================ */
+.finale {
+  padding: 110px 20px;
+  text-align: center;
+  background:
+    radial-gradient(60% 70% at 50% 100%,
+      rgba(255, 45, 149, .18), transparent 70%),
+    rgba(10, 7, 20, .88);
+}
+.finale__title {
+  font-size: clamp(2.2rem, 8vw, 4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 30px;
+}
+.finale__title span {
+  background: linear-gradient(90deg, var(--pink), var(--violet));
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 45, 149, .5));
+}
+.finale__note {
+  margin-top: 18px;
+  font-size: .85rem;
+  color: var(--ink-dim);
+}
+
+.footer {
+  padding: 28px 20px;
+  text-align: center;
+  font-size: .8rem;
+  color: var(--ink-dim);
+  border-top: 1px solid var(--glass-border);
+  background: var(--bg);
+}
+
+/* ============================================================
+   12. ANIMAÇÕES DE ENTRADA (ativadas pelo JS via .is-visible)
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity .8s var(--ease), transform .8s var(--ease);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Stagger nos cards do menu */
+.menu__grid .reveal:nth-child(2) { transition-delay: .08s; }
+.menu__grid .reveal:nth-child(3) { transition-delay: .16s; }
+.menu__grid .reveal:nth-child(4) { transition-delay: .24s; }
+.menu__grid .reveal:nth-child(5) { transition-delay: .32s; }
+.menu__grid .reveal:nth-child(6) { transition-delay: .40s; }
+
+/* Acessibilidade: respeita usuários que desativam animações */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ============================================================
+   13. BREAKPOINTS (Mobile-First: só melhora pra cima)
+   ============================================================ */
+@media (min-width: 640px) {
+  .hero__cta { flex-direction: row; max-width: none; width: auto; }
+  .menu__grid { grid-template-columns: repeat(2, 1fr); }
+  .about__stats { grid-template-columns: repeat(3, 1fr); }
+  .only-desktop { display: inline; }
+}
+
+@media (min-width: 1024px) {
+  .nav { padding: 0 48px; }
+  .nav__links {
+    display: flex;
+    gap: 34px;
+    font-size: .92rem;
+    font-weight: 500;
+    color: var(--ink-dim);
+  }
+  .nav__links a {
+    transition: color .3s var(--ease), text-shadow .3s var(--ease);
+  }
+  .nav__links a:hover {
+    color: var(--cyan);
+    text-shadow: 0 0 12px rgba(0, 229, 255, .6);
+  }
+  .menu__grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .stage { width: 380px; }
+}

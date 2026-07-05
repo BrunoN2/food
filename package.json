@@ -1,0 +1,10 @@
+{
+  "name": "food",
+  "version": "1.0.0",
+  "description": "Landing page de fast-food com estética neon (Vice City), animações e pedidos via WhatsApp.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "private": true
+}
