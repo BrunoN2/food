@@ -42,6 +42,7 @@
     { el: document.querySelector(".scene__city--far"),  speed: 0.18 },
     { el: document.querySelector(".scene__city--near"), speed: 0.10 },
     { el: document.querySelector(".scene__stars"),      speed: 0.45 },
+    { el: document.getElementById("heroMedia"),         speed: 0.35 },
   ].filter((l) => l.el);
 
   let ticking = false;
@@ -59,44 +60,6 @@
     });
   };
   window.addEventListener("scroll", onParallax, { passive: true });
-
-  /* ---------- 4. Tilt 3D do hambúrguer ---------- */
-  const stage = document.getElementById("stage");
-  const burger = document.getElementById("burger");
-
-  if (stage && burger && !reduceMotion) {
-    const MAX_TILT = 16; // graus
-
-    const applyTilt = (rx, ry) => {
-      burger.style.transform =
-        `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    };
-
-    // Desktop: segue o mouse na hero inteira (mais fluido que só no stage)
-    const hero = document.querySelector(".hero");
-    hero.addEventListener("mousemove", (e) => {
-      const r = stage.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const dx = (e.clientX - cx) / (window.innerWidth / 2);  // -1 a 1
-      const dy = (e.clientY - cy) / (window.innerHeight / 2);
-      applyTilt(-dy * MAX_TILT, dx * MAX_TILT);
-    });
-    hero.addEventListener("mouseleave", () => {
-      burger.style.transform = "rotateX(0deg) rotateY(0deg)";
-    });
-
-    // Mobile: giroscópio (quando o dispositivo permitir sem prompt)
-    if ("DeviceOrientationEvent" in window &&
-        typeof DeviceOrientationEvent.requestPermission !== "function") {
-      window.addEventListener("deviceorientation", (e) => {
-        if (e.beta === null || e.gamma === null) return;
-        const rx = Math.max(-MAX_TILT, Math.min(MAX_TILT, (e.beta - 45) * 0.5));
-        const ry = Math.max(-MAX_TILT, Math.min(MAX_TILT, e.gamma * 0.5));
-        applyTilt(rx, ry);
-      }, { passive: true });
-    }
-  }
 
   /* ---------- 5. Contadores animados (seção Sobre) ---------- */
   const animateCount = (el) => {
@@ -134,37 +97,184 @@
     }
   });
 
-  /* ---------- 6. Botões "Adicionar" → pedido direto no WhatsApp ----------
-     Cada clique monta a mensagem com nome e preço do item e abre
-     o wa.me com o texto já preenchido (encodeURIComponent cuida
-     de acentos, espaços e emojis na URL). */
+  /* ============================================================
+     6. CARRINHO
+     - Estado: objeto { "X-Base": { price: 29.9, qty: 2 }, ... }
+     - localStorage: o carrinho sobrevive se a pessoa recarregar
+       ou fechar a página (comum no celular).
+     - Envio: monta UMA mensagem com todos os itens + total e
+       abre o WhatsApp.
+     ============================================================ */
   const WHATSAPP = "5548999883740"; // 55 + DDD + número, só dígitos
+  const STORAGE_KEY = "food-cart";
 
+  const els = {
+    fab: document.getElementById("cartFab"),
+    badge: document.getElementById("cartBadge"),
+    drawer: document.getElementById("cartDrawer"),
+    overlay: document.getElementById("cartOverlay"),
+    close: document.getElementById("cartClose"),
+    items: document.getElementById("cartItems"),
+    empty: document.getElementById("cartEmpty"),
+    total: document.getElementById("cartTotal"),
+    send: document.getElementById("cartSend"),
+    clear: document.getElementById("cartClear"),
+  };
+
+  // Carrega carrinho salvo (se existir)
+  let cart = {};
+  try {
+    cart = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch { cart = {}; }
+
+  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+
+  // "R$ 29,90" → 29.9
+  const parsePrice = (txt) =>
+    parseFloat(txt.replace("R$", "").trim().replace(",", "."));
+
+  // 29.9 → "R$ 29,90"
+  const formatPrice = (n) =>
+    n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  const cartCount = () =>
+    Object.values(cart).reduce((sum, i) => sum + i.qty, 0);
+
+  const cartTotal = () =>
+    Object.values(cart).reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  /* ---- Renderização: redesenha o carrinho a partir do estado ---- */
+  const render = () => {
+    // Badge do botão flutuante
+    const count = cartCount();
+    els.badge.hidden = count === 0;
+    els.badge.textContent = count;
+
+    // Lista de itens
+    els.items.querySelectorAll(".cart-item").forEach((el) => el.remove());
+    els.empty.hidden = count > 0;
+
+    Object.entries(cart).forEach(([name, item]) => {
+      const row = document.createElement("div");
+      row.className = "cart-item";
+      row.innerHTML = `
+        <div class="cart-item__info">
+          <div class="cart-item__name">${name}</div>
+          <div class="cart-item__price">${formatPrice(item.price)} un.</div>
+        </div>
+        <div class="cart-item__qty">
+          <button type="button" data-action="dec" data-name="${name}" aria-label="Diminuir">−</button>
+          <span>${item.qty}</span>
+          <button type="button" data-action="inc" data-name="${name}" aria-label="Aumentar">+</button>
+        </div>`;
+      els.items.appendChild(row);
+    });
+
+    // Total e estado do botão de envio
+    els.total.textContent = formatPrice(cartTotal());
+    els.send.disabled = count === 0;
+    save();
+  };
+
+  /* ---- Abrir / fechar drawer ---- */
+  const openCart = () => {
+    els.drawer.hidden = false;
+    els.overlay.hidden = false;
+    // requestAnimationFrame garante que o navegador aplique o estado
+    // inicial antes da classe que dispara a transição
+    requestAnimationFrame(() => {
+      els.drawer.classList.add("is-open");
+      els.overlay.classList.add("is-open");
+    });
+  };
+  const closeCart = () => {
+    els.drawer.classList.remove("is-open");
+    els.overlay.classList.remove("is-open");
+    setTimeout(() => {
+      els.drawer.hidden = true;
+      els.overlay.hidden = true;
+    }, 450); // espera a transição CSS terminar
+  };
+
+  els.fab.addEventListener("click", openCart);
+  els.close.addEventListener("click", closeCart);
+  els.overlay.addEventListener("click", closeCart);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeCart();
+  });
+
+  /* ---- Adicionar item (botões do menu) ---- */
   document.querySelectorAll(".card .btn--tiny").forEach((btn) => {
     btn.addEventListener("click", () => {
       const card = btn.closest(".card");
-      const item = card.querySelector(".card__title").textContent.trim();
-      const price = card.querySelector(".card__price").textContent.trim();
+      const name = card.querySelector(".card__title").textContent.trim();
+      const price = parsePrice(card.querySelector(".card__price").textContent);
 
-      const msg =
-        `Olá! Quero pedir na FOOD 🍔\n\n` +
-        `• ${item} — ${price}\n\n` +
-        `Pode confirmar meu pedido?`;
+      if (cart[name]) {
+        cart[name].qty += 1;
+      } else {
+        cart[name] = { price, qty: 1 };
+      }
+      render();
 
-      window.open(
-        `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,
-        "_blank",
-        "noopener"
-      );
-
-      // Feedback visual rápido no botão
+      // Feedback: botão confirma + carrinho "pula"
       const original = btn.textContent;
-      btn.textContent = "Enviado ✓";
+      btn.textContent = "No carrinho ✓";
       btn.disabled = true;
       setTimeout(() => {
         btn.textContent = original;
         btn.disabled = false;
-      }, 1400);
+      }, 1200);
+
+      els.fab.classList.remove("is-bump");
+      void els.fab.offsetWidth; // reinicia a animação
+      els.fab.classList.add("is-bump");
     });
   });
+
+  /* ---- +/− dentro do carrinho (event delegation:
+          um listener na lista cuida de todos os botões) ---- */
+  els.items.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const { action, name } = btn.dataset;
+    if (!cart[name]) return;
+
+    if (action === "inc") cart[name].qty += 1;
+    if (action === "dec") {
+      cart[name].qty -= 1;
+      if (cart[name].qty <= 0) delete cart[name]; // zerou → remove
+    }
+    render();
+  });
+
+  /* ---- Limpar tudo ---- */
+  els.clear.addEventListener("click", () => {
+    cart = {};
+    render();
+  });
+
+  /* ---- Enviar pedido completo pro WhatsApp ---- */
+  els.send.addEventListener("click", () => {
+    if (cartCount() === 0) return;
+
+    const lines = Object.entries(cart).map(
+      ([name, item]) =>
+        `• ${item.qty}x ${name} — ${formatPrice(item.price * item.qty)}`
+    );
+
+    const msg =
+      `Olá! Quero fazer um pedido na FOOD 🍔\n\n` +
+      lines.join("\n") +
+      `\n\n*Total: ${formatPrice(cartTotal())}*\n\n` +
+      `Pode confirmar?`;
+
+    window.open(
+      `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener"
+    );
+  });
+
+  render(); // desenha o estado salvo ao carregar a página
 })();

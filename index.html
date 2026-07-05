@@ -7,7 +7,7 @@
   <title>FOOD — Sabor que brilha</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -46,45 +46,63 @@
   <!-- ===== HERO ===== -->
   <main id="top">
     <section class="hero">
-      <p class="hero__eyebrow reveal">Fast-food · Aberto até 02h</p>
-
-      <h1 class="hero__title reveal">
-        Sabor que<br><span class="hero__title-neon">brilha</span> à noite.
-      </h1>
-
-      <!-- Hambúrguer 3D flutuante (CSS puro em camadas) -->
-      <div class="stage reveal" id="stage">
-        <div class="burger" id="burger">
-          <div class="burger__glow"></div>
-          <div class="burger__layer bun-top">
-            <span class="seed s1"></span><span class="seed s2"></span>
-            <span class="seed s3"></span><span class="seed s4"></span>
-            <span class="seed s5"></span>
-          </div>
-          <div class="burger__layer lettuce"></div>
-          <div class="burger__layer cheese"></div>
-          <div class="burger__layer patty"></div>
-          <div class="burger__layer tomato"></div>
-          <div class="burger__layer bun-bottom"></div>
-        </div>
-        <div class="stage__shadow"></div>
-        <div class="stage__ring"></div>
+      <!-- Vídeo de fundo com parallax -->
+      <div class="hero__media" id="heroMedia" aria-hidden="true">
+        <video src="hero-video.mp4" autoplay muted loop playsinline></video>
+        <div class="hero__shade"></div>
+        <div class="hero__tint"></div>
       </div>
 
-      <p class="hero__sub reveal">
-        Ingredientes frescos, chapa quente e entrega em minutos.<br class="only-desktop">
-        Simples assim.
-      </p>
+      <div class="hero__content">
+        <span class="hero__badge reveal">
+          <span class="hero__badge-dot"></span>
+          Feito na hora, na chapa
+        </span>
 
-      <div class="hero__cta reveal">
-        <a href="#pedido" class="btn btn--big btn--neon">Fazer Pedido</a>
-        <a href="#menu" class="btn btn--big btn--ghost">Ver Menu</a>
+        <h1 class="hero__title reveal">
+          O sabor que<br><span class="hero__title-neon">brilha</span> à noite.
+        </h1>
+
+        <p class="hero__sub reveal">
+          Ingredientes frescos, carne suculenta e preparo artesanal.
+          Seu novo vício está a um clique de distância.
+        </p>
+
+        <div class="hero__cta reveal">
+          <a href="#pedido" class="btn btn--big btn--neon btn--pulse">
+            Fazer Pedido <span aria-hidden="true">→</span>
+          </a>
+          <a href="#menu" class="hero__link">Ver menu completo</a>
+        </div>
+
+        <div class="hero__proof reveal">
+          <div>
+            <strong>★ 4.9</strong>
+            <span>+2 mil avaliações</span>
+          </div>
+          <div class="hero__proof-sep"></div>
+          <div>
+            <strong>12 min</strong>
+            <span>entrega média</span>
+          </div>
+        </div>
       </div>
 
       <div class="hero__scrollhint reveal" aria-hidden="true">
-        <span></span>
+        <span class="hero__scrollhint-label">Role</span>
+        <span class="hero__scrollhint-arrow">↓</span>
       </div>
     </section>
+
+    <!-- ===== FAIXA NEON (letreiro animado) ===== -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>🍔 Feito na hora</span><span>⚡ Entrega em ~12 min</span>
+        <span>🌆 Aberto até 02h</span><span>🔥 Chapa sempre quente</span>
+        <span>🍔 Feito na hora</span><span>⚡ Entrega em ~12 min</span>
+        <span>🌆 Aberto até 02h</span><span>🔥 Chapa sempre quente</span>
+      </div>
+    </div>
 
     <!-- ===== MENU ===== -->
     <section class="menu" id="menu">
@@ -117,7 +135,7 @@
 
         <article class="card reveal">
           <div class="card__emoji" aria-hidden="true">🍟</div>
-          <h3 class="card__title">Fritas Sunset</h3>
+          <h3 class="card__title">French fries</h3>
           <p class="card__desc">Batatas rústicas, sal de páprica e cheddar cremoso opcional.</p>
           <div class="card__foot">
             <span class="card__price">R$ 14,90</span>
@@ -139,9 +157,52 @@
           <span class="card__badge">Mais pedido</span>
           <div class="card__emoji" aria-hidden="true">✨</div>
           <h3 class="card__title">Combo+</h3>
-          <p class="card__desc">X-Base + Fritas Sunset + bebida gelada. O trio que fecha a noite.</p>
+          <p class="card__desc">X-Bacon + French fries + bebida gelada. O trio que fecha a noite.</p>
           <div class="card__foot">
             <span class="card__price">R$ 44,90</span>
+            <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__emoji card__emoji--svg" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="acai" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#7b2ff7"/>
+                  <stop offset="1" stop-color="#3d1069"/>
+                </linearGradient>
+                <linearGradient id="ninho" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff8e7"/>
+                  <stop offset="1" stop-color="#f2e3bd"/>
+                </linearGradient>
+              </defs>
+              <!-- canudo -->
+              <rect x="38" y="4" width="5" height="22" rx="2.5"
+                    fill="#ff2d95" transform="rotate(8 40 15)"/>
+              <!-- copo (vidro) -->
+              <path d="M16 18 L48 18 L44 58 L20 58 Z"
+                    fill="rgba(255,255,255,.07)"
+                    stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+              <!-- açaí -->
+              <path d="M18.4 34 L45.6 34 L44 58 L20 58 Z" fill="url(#acai)"/>
+              <!-- camada de leite ninho (ondulada) -->
+              <path d="M17.2 22 L46.8 22 L45.9 34
+                       Q42 30.5 38 34 Q34 37.5 30 34 Q26 30.5 22 34
+                       L18.1 34 Z" fill="url(#ninho)"/>
+              <!-- brilho do copo -->
+              <path d="M21 22 L23 52" stroke="rgba(255,255,255,.5)"
+                    stroke-width="2" stroke-linecap="round"/>
+              <!-- bolinhas de granola -->
+              <circle cx="27" cy="27" r="1.6" fill="#d9a441"/>
+              <circle cx="33" cy="25" r="1.4" fill="#c08a2e"/>
+              <circle cx="39" cy="28" r="1.6" fill="#d9a441"/>
+            </svg>
+          </div>
+          <h3 class="card__title">Açaí com Guaraná</h3>
+          <p class="card__desc">Açaí cremoso batido com guaraná e camada de leite ninho, no copo gelado. Complete com granola.</p>
+          <div class="card__foot">
+            <span class="card__price">R$ 16,90</span>
             <button class="btn btn--tiny btn--neon" type="button">Adicionar</button>
           </div>
         </article>
@@ -195,6 +256,36 @@
   <footer class="footer">
     <p>FOOD<span class="nav__dot">.</span> © 2026 — Todos os direitos reservados.</p>
   </footer>
+
+  <!-- ===== CARRINHO ===== -->
+  <button class="cart-fab" id="cartFab" type="button" aria-label="Abrir carrinho">
+    🛒
+    <span class="cart-fab__badge" id="cartBadge" hidden>0</span>
+  </button>
+
+  <div class="cart-overlay" id="cartOverlay" hidden></div>
+
+  <aside class="cart" id="cartDrawer" aria-label="Carrinho de pedidos" hidden>
+    <header class="cart__head">
+      <h3>Seu pedido</h3>
+      <button class="cart__close" id="cartClose" type="button" aria-label="Fechar carrinho">✕</button>
+    </header>
+
+    <div class="cart__items" id="cartItems">
+      <p class="cart__empty" id="cartEmpty">Seu carrinho está vazio.<br>Adicione algo do menu 🍔</p>
+    </div>
+
+    <footer class="cart__foot">
+      <div class="cart__total">
+        <span>Total</span>
+        <strong id="cartTotal">R$ 0,00</strong>
+      </div>
+      <button class="btn btn--big btn--neon cart__send" id="cartSend" type="button" disabled>
+        Enviar pedido no WhatsApp
+      </button>
+      <button class="cart__clear" id="cartClear" type="button">Limpar carrinho</button>
+    </footer>
+  </aside>
 
   <script src="script.js"></script>
 </body>
